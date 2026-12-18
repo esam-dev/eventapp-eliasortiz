@@ -1,0 +1,57 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>EventApp</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="irAMisInscripciones()">Mis inscripciones</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-searchbar
+    placeholder="Buscar eventos por nombre"
+    [(ngModel)]="buscar"
+    (ionInput)="onBuscarChange()"
+    debounce="400">
+  </ion-searchbar>
+
+  <ion-item>
+    <ion-select
+      label="Categoría"
+      placeholder="Todas las categorías"
+      [(ngModel)]="categoriaId"
+      (ionChange)="onCategoriaChange()">
+      <ion-select-option value="">Todas</ion-select-option>
+      <ion-select-option *ngFor="let c of categorias" [value]="c.categoriaId">
+        {{ c.nombre }}
+      </ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <div class="estado" *ngIf="cargando">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando eventos...</p>
+  </div>
+
+  <p class="error" *ngIf="!cargando && error">{{ error }}</p>
+
+  <ion-list *ngIf="!cargando && !error">
+    <ion-card *ngFor="let evento of eventos" (click)="verDetalle(evento)" button="true">
+      <ion-img *ngIf="evento.imagen" [src]="evento.imagen" [alt]="evento.nombre"></ion-img>
+      <ion-card-header>
+        <ion-card-subtitle>{{ evento.categoria?.nombre || evento.categoria || 'Sin categoría' }}</ion-card-subtitle>
+        <ion-card-title>{{ evento.nombre }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p><strong>Fecha:</strong> {{ evento.fecha || '—' }}</p>
+        <p><strong>Lugar:</strong> {{ evento.lugar || '—' }}</p>
+        <p><strong>Estado:</strong> {{ evento.estado || '—' }}</p>
+        <p><strong>Inscriptos:</strong> {{ evento.cantidadInscriptos ?? 0 }}</p>
+      </ion-card-content>
+    </ion-card>
+  </ion-list>
+
+  <p class="vacio" *ngIf="!cargando && !error && eventos.length === 0">
+    No se encontraron eventos.
+  </p>
+</ion-content>
